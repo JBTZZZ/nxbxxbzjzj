@@ -2,7 +2,7 @@ name: Sync _worker.js from eooce
 
 on:
   schedule:
-    # 每天 UTC 0点（北京时间8点）
+    # 每天 UTC 0点，北京时间 8点
     - cron: "0 0 * * *"
   workflow_dispatch:
   push:
@@ -22,17 +22,16 @@ jobs:
 
       - name: Download latest _worker.js
         run: |
-          mkdir -p Cloudflare-proxy
           curl -fsSL \
             "https://raw.githubusercontent.com/eooce/Cloudflare-proxy/main/_worker.js" \
-            -o Cloudflare-proxy/_worker.js
+            -o _worker.js
 
       - name: Check changes
         id: git-check
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Cloudflare-proxy/_worker.js
+          git add _worker.js
           if git diff --staged --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
