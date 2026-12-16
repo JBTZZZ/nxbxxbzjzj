@@ -1,0 +1,46 @@
+name: Sync _worker.js from eooce
+
+on:
+  schedule:
+    # 每天 UTC 0点（北京时间8点）
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download latest _worker.js
+        run: |
+          mkdir -p Cloudflare-proxy
+          curl -fsSL \
+            "https://raw.githubusercontent.com/eooce/Cloudflare-proxy/main/_worker.js" \
+            -o Cloudflare-proxy/_worker.js
+
+      - name: Check changes
+        id: git-check
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cloudflare-proxy/_worker.js
+          if git diff --staged --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit & push
+        if: steps.git-check.outputs.changed == 'true'
+        run: |
+          git commit -m "chore: sync _worker.js from eooce/Cloudflare-proxy"
+          git push
